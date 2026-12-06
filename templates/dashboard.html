@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SigmaCRM{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dash { min-width: 0; color: var(--nb-text); }
+    .dash > * { min-width: 0; }
+
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .page-header h1 { margin: 0; color: var(--nb-ink); font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+    .page-header p { max-width: 660px; margin: 8px 0 0; color: var(--nb-muted); font-size: 13px; }
+    .page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-nb { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 14px; border: 1px solid #d9dde3; border-radius: 7px; background: #fff; color: var(--nb-ink); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .btn-nb:hover { background: #f5f6f8; color: var(--nb-ink); }
+    .btn-nb.primary { border-color: var(--nb-primary); background: var(--nb-primary); color: #fff; }
+    .btn-nb.primary:hover { border-color: #1630ac; background: #1630ac; color: #fff; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { padding: 3px 11px; border: 1px solid var(--nb-line); border-radius: 999px; background: #fff; color: var(--nb-text); font-size: 12px; font-weight: 500; }
+    .chip.active { border-color: #cfd8f7; background: var(--nb-primary-soft); color: var(--nb-primary); }
+
+    .card-nb { min-width: 0; overflow: hidden; border: 1px solid var(--nb-line); border-radius: var(--nb-radius); background: var(--nb-card); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--nb-line); background: #fff; }
+    .card-head h2 { margin: 0; color: var(--nb-ink); font-size: 14px; font-weight: 600; }
+    .card-head p { margin: 3px 0 0; color: var(--nb-muted); font-size: 12px; }
+    .card-link { color: var(--nb-primary); font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .card-link:hover { text-decoration: underline; color: var(--nb-primary); }
+    .card-body-nb { padding: 16px 18px; }
+    .section-title { margin: 28px 0 12px; color: var(--nb-ink); font-size: 15px; font-weight: 600; }
+
+    /* KPI */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (min-width: 1400px) { .kpi-grid { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+    .kpi { padding: 15px 16px; border: 1px solid var(--nb-line); border-radius: var(--nb-radius); background: #fff; transition: border-color .15s ease, box-shadow .15s ease; }
+    .kpi:hover { border-color: #cfd8f7; box-shadow: 0 4px 14px rgba(27,63,212,.06); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--nb-muted); font-size: 12px; font-weight: 500; }
+    .kpi-ico { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; font-size: 14px; }
+    .tone-blue { background: var(--nb-primary-soft); color: var(--nb-primary); }
+    .tone-green { background: #e6f6ec; color: #17803d; }
+    .tone-amber { background: #fff1de; color: #b36a00; }
+    .tone-red { background: #fdeaea; color: #c23030; }
+    .tone-gray { background: #f1f3f6; color: #4b5563; }
+    .kpi-value { margin-top: 12px; color: var(--nb-ink); font-size: 26px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; overflow-wrap: anywhere; }
+    .kpi-desc { margin-top: 5px; color: var(--nb-faint); font-size: 12px; }
+
+    /* Grids */
+    .grid-2-1, .grid-7-5 { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+    @media (min-width: 992px) {
+        .grid-2-1 { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
+        .grid-7-5 { grid-template-columns: minmax(0,7fr) minmax(0,5fr); }
+    }
+    .grid-2-1 > .card-nb, .grid-7-5 > .card-nb { display: flex; flex-direction: column; }
+    .chart-wrap { position: relative; width: 100%; min-width: 0; height: 260px; }
+    .chart-note { margin-top: 10px; color: var(--nb-faint); font-size: 12px; }
+
+    .summary { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: auto; border-top: 1px solid var(--nb-line); background: var(--nb-head); }
+    .summary > div { padding: 11px 18px; border-right: 1px solid var(--nb-line); }
+    .summary > div:last-child { border-right: 0; }
+    .summary small { display: block; color: var(--nb-muted); font-size: 12px; }
+    .summary strong { color: var(--nb-ink); font-size: 17px; font-weight: 700; }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; }
+    .nb-table { width: 100%; border-collapse: collapse; }
+    .nb-table th { padding: 10px 18px; border-bottom: 1px solid var(--nb-line); background: var(--nb-head); color: var(--nb-muted); font-size: 12px; font-weight: 500; text-align: left; white-space: nowrap; }
+    .nb-table td { padding: 12px 18px; border-bottom: 1px solid #eef0f3; color: var(--nb-text); font-size: 13px; vertical-align: middle; }
+    .nb-table tr:last-child td { border-bottom: 0; }
+    .nb-table tbody tr:hover td { background: #fafbfc; }
+    .nb-table .title { color: var(--nb-ink); font-weight: 500; overflow-wrap: anywhere; }
+    .nb-table .sub { display: block; margin-top: 2px; color: var(--nb-muted); font-size: 12px; }
+
+    .badge-nb { display: inline-block; padding: 2px 9px; border-radius: 5px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+    .priority-low { background: #e6f6ec; color: #17803d; }
+    .priority-medium { background: #e8eefc; color: #2548c9; }
+    .priority-high { background: #fff1de; color: #b36a00; }
+    .priority-urgent { background: #fdeaea; color: #c23030; }
+    .type-badge { background: #f1f3f6; color: #4b5563; }
+    .ico { display: inline-grid; width: 26px; height: 26px; margin-right: 9px; place-items: center; border-radius: 7px; background: var(--nb-primary-soft); color: var(--nb-primary); font-size: 13px; vertical-align: middle; }
+
+    .alert-row { display: flex; align-items: center; gap: 8px; margin: 12px 18px 0; padding: 8px 12px; border: 1px solid #f6d3d3; border-radius: 7px; background: #fff6f6; color: #b73a3a; font-size: 12px; }
+    .empty-nb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 30px 12px; color: var(--nb-faint); font-size: 13px; text-align: center; }
+    .empty-nb .i { width: 26px; height: 26px; color: #c3c9d3; }
+    .empty-nb a { color: var(--nb-primary); font-weight: 500; }
+    .empty-nb a:hover { text-decoration: underline; }
+    .chart-wrap .empty-nb { height: 100%; }
+
+    @media (max-width: 767.98px) {
+        .page-header { flex-direction: column; }
+        .chart-wrap { height: 230px; }
+        .summary { grid-template-columns: 1fr; }
+        .summary > div { border-right: 0; border-bottom: 1px solid var(--nb-line); }
+        .summary > div:last-child { border-bottom: 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+    <div class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome back, {{ user.first_name|default:user.username }}. Here is what is happening across your sales pipeline and team today.</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'lead_create' %}" class="btn-nb primary"><svg class="i"><use href="#i-plus"/></svg> Add lead</a>
+            <a href="{% url 'deal_create' %}" class="btn-nb"><svg class="i"><use href="#i-briefcase"/></svg> Create deal</a>
+        </div>
+    </div>
+
+    <div class="chips">
+        <span class="chip active">Overview</span>
+        <span class="chip">Open {{ open_deals }}</span>
+        <span class="chip">Won {{ won_deals }}</span>
+        <span class="chip">Lost {{ lost_deals }}</span>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-top">Total leads <span class="kpi-ico tone-blue"><svg class="i"><use href="#i-users"/></svg></span></div><div class="kpi-value">{{ total_leads }}</div><div class="kpi-desc">Leads in your organization</div></div>
+        <div class="kpi"><div class="kpi-top">New leads <span class="kpi-ico tone-gray"><svg class="i"><use href="#i-user-plus"/></svg></span></div><div class="kpi-value">{{ new_leads }}</div><div class="kpi-desc">Awaiting follow-up</div></div>
+        <div class="kpi"><div class="kpi-top">Open deals <span class="kpi-ico tone-blue"><svg class="i"><use href="#i-briefcase"/></svg></span></div><div class="kpi-value">{{ open_deals }}</div><div class="kpi-desc">Active opportunities</div></div>
+        <div class="kpi"><div class="kpi-top">Won deals <span class="kpi-ico tone-green"><svg class="i"><use href="#i-award"/></svg></span></div><div class="kpi-value">{{ won_deals }}</div><div class="kpi-desc">Successfully closed</div></div>
+        <div class="kpi"><div class="kpi-top">Lost deals <span class="kpi-ico tone-red"><svg class="i"><use href="#i-x-circle"/></svg></span></div><div class="kpi-value">{{ lost_deals }}</div><div class="kpi-desc">Unsuccessful deals</div></div>
+        <div class="kpi"><div class="kpi-top">Won revenue <span class="kpi-ico tone-amber"><svg class="i"><use href="#i-wallet"/></svg></span></div><div class="kpi-value">{{ total_revenue|floatformat:0 }}</div><div class="kpi-desc">{{ conversion_rate }}% lead conversion</div></div>
+    </div>
+
+    <h2 class="section-title">Analytics</h2>
+    <div class="grid-2-1">
+        <section class="card-nb">
+            <div class="card-head">
+                <div><h2>Lead growth</h2><p>Lead creation over the last 30 days</p></div>
+                <span class="badge-nb type-badge">Last 30 days</span>
+            </div>
+            <div class="card-body-nb">
+                <div class="chart-wrap"><canvas id="leadsChart" aria-label="Lead growth chart" role="img"></canvas></div>
+                <div class="chart-note">Daily lead creation based on the activity recorded in SigmaCRM.</div>
+            </div>
+        </section>
+        <section class="card-nb">
+            <div class="card-head"><div><h2>Leads by source</h2><p>Where your leads come from</p></div></div>
+            <div class="card-body-nb"><div class="chart-wrap"><canvas id="sourceChart" aria-label="Leads by source chart" role="img"></canvas></div></div>
+        </section>
+    </div>
+
+    <h2 class="section-title">Sales pipeline &amp; priorities</h2>
+    <div class="grid-7-5">
+        <section class="card-nb">
+            <div class="card-head">
+                <div><h2>Deals by stage</h2><p>Distribution of your sales opportunities</p></div>
+                <a href="{% url 'deals' %}" class="card-link">View deals</a>
+            </div>
+            <div class="card-body-nb"><div class="chart-wrap"><canvas id="stageChart" aria-label="Deals by stage chart" role="img"></canvas></div></div>
+            <div class="summary">
+                <div><small>Won deals</small><strong>{{ won_deals }}</strong></div>
+                <div><small>Lost deals</small><strong>{{ lost_deals }}</strong></div>
+                <div><small>Conversion rate</small><strong>{{ conversion_rate }}%</strong></div>
+            </div>
+        </section>
+
+        <section class="card-nb">
+            <div class="card-head">
+                <div><h2>Upcoming tasks</h2><p>Pending work and follow-ups</p></div>
+                <a href="{% url 'tasks' %}" class="card-link">View all</a>
+            </div>
+            {% if overdue_tasks %}
+            <div class="alert-row"><svg class="i"><use href="#i-alert"/></svg>{{ overdue_tasks }} overdue task{{ overdue_tasks|pluralize }} need attention</div>
+            {% endif %}
+            <div class="table-scroll">
+                <table class="nb-table">
+                    <thead><tr><th>Task</th><th>Priority</th></tr></thead>
+                    <tbody>
+                    {% for t in upcoming_tasks %}
+                        <tr>
+                            <td>
+                                <span class="title">{{ t.title|truncatechars:38 }}</span>
+                                <span class="sub">{{ t.assigned_to|default:"Unassigned" }}{% if t.due_date %} &middot; Due {{ t.due_date|date:"d M, h:i A" }}{% endif %}</span>
+                            </td>
+                            <td><span class="badge-nb priority-{{ t.priority|lower }}">{{ t.get_priority_display }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2"><div class="empty-nb"><svg class="i"><use href="#i-calendar"/></svg>No upcoming tasks</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <h2 class="section-title">Latest activity</h2>
+    <section class="card-nb">
+        <div class="table-scroll">
+            <table class="nb-table">
+                <thead><tr><th>Activity</th><th>Type</th><th>Performed by</th><th>When</th></tr></thead>
+                <tbody>
+                {% for a in recent_activities %}
+                    <tr>
+                        <td>
+                            <span class="ico">
+                                {% if a.activity_type == 'call' %}<svg class="i"><use href="#i-phone"/></svg>
+                                {% elif a.activity_type == 'email' %}<svg class="i"><use href="#i-mail"/></svg>
+                                {% elif a.activity_type == 'meeting' %}<svg class="i"><use href="#i-calendar"/></svg>
+                                {% elif a.activity_type == 'task' %}<svg class="i"><use href="#i-check"/></svg>
+                                {% else %}<svg class="i"><use href="#i-activity"/></svg>{% endif %}
+                            </span><span class="title">{{ a.subject|truncatechars:65 }}</span>
+                        </td>
+                        <td><span class="badge-nb type-badge">{{ a.get_activity_type_display }}</span></td>
+                        <td>{{ a.performed_by|default:"System" }}</td>
+                        <td>{{ a.created_at|timesince }} ago</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4"><div class="empty-nb"><svg class="i"><use href="#i-clock"/></svg>No recent activities yet</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<div id="dashboard-chart-data"
+     data-leads-labels="{{ leads_labels|escape }}"
+     data-leads-data="{{ leads_data|escape }}"
+     data-source-labels="{{ source_labels|escape }}"
+     data-source-data="{{ source_data|escape }}"
+     data-stage-labels="{{ stage_labels|escape }}"
+     data-stage-counts="{{ stage_counts|escape }}"
+     data-add-lead-url="{% url 'lead_create' %}"
+     data-add-deal-url="{% url 'deal_create' %}"
+     hidden></div>
+
+<script>
+(function () {
+    // Accepts valid JSON, or a Python-style list repr such as ['a', 'b'].
+    function readChartArray(el, key) {
+        const raw = el.getAttribute('data-' + key) || '[]';
+        try { const p = JSON.parse(raw); return Array.isArray(p) ? p : []; }
+        catch (e1) {
+            try {
+                const p = JSON.parse(raw.replace(/'/g, '"').replace(/\bNone\b/g, 'null'));
+                return Array.isArray(p) ? p : [];
+            } catch (e2) { console.error('Unable to read chart data:', key, e2); return []; }
+        }
+    }
+    function showEmpty(canvas, msg, linkText, linkUrl) {
+        const link = linkText ? '<a href="' + linkUrl + '">' + linkText + '</a>' : '';
+        canvas.parentElement.innerHTML =
+            '<div class="empty-nb"><svg class="i"><use href="#i-chart"/></svg><span>' + msg + '</span>' + link + '</div>';
+    }
+    function hasData(a) { return a.length > 0 && a.some(function (v) { return Number(v) > 0; }); }
+
+    function init() {
+        const el = document.getElementById('dashboard-chart-data');
+        if (!el) return;
+        const leadUrl = el.getAttribute('data-add-lead-url');
+        const dealUrl = el.getAttribute('data-add-deal-url');
+
+        const d = {
+            leadsLabels: readChartArray(el, 'leads-labels'), leadsData: readChartArray(el, 'leads-data'),
+            sourceLabels: readChartArray(el, 'source-labels'), sourceData: readChartArray(el, 'source-data'),
+            stageLabels: readChartArray(el, 'stage-labels'), stageCounts: readChartArray(el, 'stage-counts')
+        };
+        const lc = document.getElementById('leadsChart');
+        const sc = document.getElementById('sourceChart');
+        const st = document.getElementById('stageChart');
+
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js did not load (CDN blocked or offline).');
+            [lc, sc, st].forEach(function (c) { if (c) showEmpty(c, 'Charts could not load. Check your internet connection.'); });
+            return;
+        }
+
+        Chart.defaults.font.family = "'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+        Chart.defaults.color = '#6f7886';
+        Chart.defaults.font.size = 11;
+
+        const primary = '#1b3fd4';
+        const palette = ['#1b3fd4', '#5b7cf0', '#2fa57a', '#e9a23b', '#e0647a', '#8a96b0', '#42aaa8'];
+        const grid = '#eef0f3';
+        const tip = { backgroundColor: '#1f2329', padding: 9, cornerRadius: 6 };
+
+        if (lc) {
+            if (!hasData(d.leadsData)) showEmpty(lc, 'No leads created in the last 30 days', 'Add your first lead', leadUrl);
+            else {
+                const g = lc.getContext('2d').createLinearGradient(0, 0, 0, 260);
+                g.addColorStop(0, 'rgba(27,63,212,.16)'); g.addColorStop(1, 'rgba(27,63,212,.01)');
+                new Chart(lc, {
+                    type: 'line',
+                    data: { labels: d.leadsLabels, datasets: [{ label: 'New leads', data: d.leadsData, borderColor: primary, backgroundColor: g, fill: true, tension: .35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, pointBackgroundColor: primary, pointBorderColor: '#fff', pointBorderWidth: 1.5 }] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' },
+                        plugins: { legend: { display: false }, tooltip: Object.assign({ displayColors: false }, tip) },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+                            y: { beginAtZero: true, border: { display: false }, grid: { color: grid }, ticks: { precision: 0, padding: 8 } }
+                        }
+                    }
+                });
+            }
+        }
+
+        if (sc) {
+            if (!hasData(d.sourceData)) showEmpty(sc, 'No lead sources recorded yet', 'Add a lead', leadUrl);
+            else new Chart(sc, {
+                type: 'doughnut',
+                data: { labels: d.sourceLabels, datasets: [{ data: d.sourceData, backgroundColor: palette, borderColor: '#fff', borderWidth: 2, hoverOffset: 4 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '68%',
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 7, boxHeight: 7, padding: 12 } }, tooltip: tip }
+                }
+            });
+        }
+
+        if (st) {
+            if (!hasData(d.stageCounts)) showEmpty(st, 'No deals in the pipeline yet', 'Create a deal', dealUrl);
+            else new Chart(st, {
+                type: 'bar',
+                data: { labels: d.stageLabels, datasets: [{ label: 'Deals', data: d.stageCounts, backgroundColor: d.stageLabels.map(function (_, i) { return palette[i % palette.length]; }), borderRadius: 4, borderSkipped: false, maxBarThickness: 22 }] },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: Object.assign({ displayColors: false }, tip) },
+                    scales: {
+                        x: { beginAtZero: true, border: { display: false }, grid: { color: grid }, ticks: { precision: 0, padding: 6 } },
+                        y: { border: { display: false }, grid: { display: false }, ticks: { padding: 6 } }
+                    }
+                }
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+    else init();
+})();
+</script>
+{% endblock %}

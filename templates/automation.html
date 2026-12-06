@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Automation — SigmaCRM{% endblock %}
+{% block page_title %}Automation Rules{% endblock %}
+{% block content %}
+<div class="row g-3">
+<div class="col-xl-5"><div class="card-panel"><div class="card-header">Create automation</div><div class="card-body">
+<form method="post" action="{% url 'automation_create' %}">{% csrf_token %}
+<label class="form-label">Rule name</label><input class="form-control mb-2" name="name" required>
+<label class="form-label">Trigger</label><select class="form-select mb-2" name="trigger">{% for v,l in triggers %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<label class="form-label">Source condition</label><select class="form-select mb-2" name="condition_source"><option value="">Any source</option>{% for v,l in sources %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<label class="form-label">Status condition</label><select class="form-select mb-2" name="condition_status"><option value="">Any status</option>{% for v,l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<label class="form-label">Action</label><select class="form-select mb-2" name="action">{% for v,l in actions %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<label class="form-label">Assign to</label><select class="form-select mb-2" name="assign_to"><option value="">Keep current owner</option>{% for u in users %}<option value="{{ u.pk }}">{{ u.username }}</option>{% endfor %}</select>
+<label class="form-label">Target status</label><select class="form-select mb-2" name="target_status"><option value="">No change</option>{% for v,l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<label class="form-label">Follow-up task title</label><input class="form-control mb-2" name="task_title">
+<label class="form-label">Due in days</label><input class="form-control mb-3" type="number" min="0" max="365" name="task_due_days" value="1">
+<button class="btn btn-primary w-100">Save rule</button></form></div></div></div>
+<div class="col-xl-7"><div class="card-panel mb-3"><div class="card-header">Configured rules</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Rule</th><th>Trigger</th><th>Action</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rules %}<tr><td>{{ r.name }}</td><td>{{ r.get_trigger_display }}</td><td>{{ r.get_action_display }}</td><td>{{ r.is_active|yesno:"Active,Paused" }}</td><td><form method="post" action="{% url 'automation_toggle' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if r.is_active %}Pause{% else %}Activate{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-muted">No automation rules yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card-panel"><div class="card-header">Execution history</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Rule</th><th>Lead</th><th>Result</th><th>Time</th></tr></thead><tbody>{% for e in executions %}<tr><td>{{ e.rule.name }}</td><td>{{ e.lead.full_name }}</td><td>{{ e.status }} — {{ e.message }}</td><td>{{ e.executed_at|date:"M d H:i" }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted text-center">No executions yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>{% endblock %}

@@ -1,0 +1,309 @@
+{% load static %}<!doctype html>
+<!-- SigmaCRM UI v3 (NocoBase style) -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="sigmacrm-ui" content="v3">
+    <title>{% block title %}SigmaCRM{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}?v=3" rel="stylesheet">
+
+    <style>
+        :root {
+            --nb-primary: #443c3c;
+            --nb-primary-soft: #e8eefc;
+            --nb-ink: #1f2329;
+            --nb-text: #3b424d;
+            --nb-muted: #6f7886;
+            --nb-faint: #9aa3af;
+            --nb-line: #e6e8ec;
+            --nb-canvas: #f6f7f9;
+            --nb-card: #ffffff;
+            --nb-head: #f5f6f8;
+            --nb-radius: 8px;
+            --nb-sidebar-w: 212px;
+            --nb-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --nb-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { min-height: 100%; }
+        html body, #sidebar, .topbar, .content-area, button, input, select, textarea,
+        h1, h2, h3, h4, h5, h6 { font-family: var(--nb-font); }
+        body {
+            min-height: 100vh; margin: 0; background: var(--nb-canvas); color: var(--nb-text);
+            font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+        }
+        a { text-decoration: none; }
+        code, .mono { font-family: var(--nb-mono); }
+        #wrapper { display: block; min-height: 100vh; }
+
+        /* Inline SVG icons (no icon-font dependency) */
+        .i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.125em; }
+
+        /* ---------- Sidebar ---------- */
+        #sidebar {
+            position: fixed; inset: 0 auto 0 0; z-index: 1040; display: flex; flex-direction: column;
+            width: var(--nb-sidebar-w); min-width: var(--nb-sidebar-w); height: 100vh; overflow-y: auto;
+            background: #fff !important; color: var(--nb-text); border-right: 1px solid var(--nb-line);
+            transition: transform .25s ease;
+        }
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-thumb { background: #dfe2e7; border-radius: 9px; }
+        .sidebar-header { display: flex; align-items: center; height: 52px; padding: 0 16px; flex: 0 0 auto; }
+        .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--nb-ink); font-size: 18px; font-weight: 700; letter-spacing: -.4px; }
+        .brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: var(--nb-primary); color: #fff; font-size: 14px; }
+
+        .sidebar-back { display: flex; align-items: center; gap: 10px; margin: 4px 10px 2px; padding: 7px 8px; border-radius: 6px; color: var(--nb-text); font-size: 13px; }
+        .sidebar-back:hover { background: #f2f4f7; color: var(--nb-ink); }
+        .sidebar-section-label { padding: 16px 18px 6px; color: var(--nb-faint); font-size: 11px; font-weight: 500; }
+        .sidebar-nav { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0 10px; list-style: none; }
+        .sidebar-nav .nav-link {
+            display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px;
+            color: var(--nb-text); font-size: 13px; font-weight: 400; transition: background .15s ease, color .15s ease;
+        }
+        .sidebar-nav .nav-link .i { width: 16px; height: 16px; color: #596273; }
+        .sidebar-nav .nav-link:hover { background: #f2f4f7; color: var(--nb-ink); transform: none; }
+        .sidebar-nav .nav-link.active { background: var(--nb-primary-soft); color: var(--nb-primary); font-weight: 500; box-shadow: none; }
+        .sidebar-nav .nav-link.active .i { color: var(--nb-primary); }
+        .sidebar-nav .nav-link .badge { margin-left: auto; background: #eef0f4 !important; color: var(--nb-muted); font-size: 10px; font-weight: 600; border: 0; }
+        .sidebar-spacer { flex: 1; min-height: 12px; }
+
+        .sidebar-footer { flex: 0 0 auto; padding: 12px 16px 14px; border-top: 1px solid var(--nb-line); background: #fff; }
+        .user-info { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: transparent; }
+        .user-info .avatar, .topbar-avatar {
+            display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center;
+            border-radius: 50%; background: var(--nb-primary-soft); color: var(--nb-primary); font-size: 12px; font-weight: 600;
+        }
+        .user-meta { display: flex; min-width: 0; flex-direction: column; }
+        .user-meta strong { overflow: hidden; color: var(--nb-ink); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+        .user-meta small { color: var(--nb-muted); font-size: 11px; }
+        .sidebar-logout { display: flex; align-items: center; gap: 8px; width: auto; margin-top: 10px; padding: 0; border: 0; color: var(--nb-muted); font-size: 12px; }
+        .sidebar-logout:hover { color: var(--nb-ink); background: transparent; }
+
+        /* ---------- Main ---------- */
+        #page-content { min-width: 0; min-height: 100vh; margin-left: var(--nb-sidebar-w); background: transparent; transition: margin .25s ease; }
+        body.sidebar-collapsed #sidebar { transform: translateX(-102%); }
+        body.sidebar-collapsed #page-content { margin-left: 0; }
+
+        .topbar {
+            position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between;
+            height: 52px; min-height: 52px; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--nb-line); backdrop-filter: none;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .icon-btn {
+            display: inline-grid; width: 32px; height: 32px; place-items: center; padding: 0;
+            border: 1px solid transparent; border-radius: 7px; background: transparent; color: #4b5563; font-size: 16px; cursor: pointer;
+        }
+        .icon-btn:hover { background: #f2f4f7; color: var(--nb-ink); }
+        .icon-btn.boxed { border-color: var(--nb-line); background: #fff; }
+        .topbar-divider { width: 1px; height: 16px; background: var(--nb-line); }
+        .breadcrumb-trail { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--nb-muted); font-size: 13px; white-space: nowrap; }
+        .breadcrumb-trail .sep { color: var(--nb-faint); font-size: 11px; }
+        .breadcrumb-trail .current { color: var(--nb-ink); font-weight: 500; }
+        .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+        .content-area { position: relative; width: 100%; max-width: 1680px; margin: 0 auto; padding: 26px 28px 44px; }
+        .content-area::before {
+            content: ""; position: absolute; top: 0; right: 0; width: 300px; height: 260px; pointer-events: none; opacity: .55;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6 90 28v44L50 94 10 72V28z M10 28l40 22 40-22 M50 50v44' fill='none' stroke='%23dfe3ea' stroke-width='1'/%3E%3C/svg%3E") no-repeat right top / contain;
+        }
+        .content-area > * { position: relative; }
+        .messages-container { margin-bottom: 16px; }
+        .messages-container .alert { border: 1px solid var(--nb-line); border-radius: var(--nb-radius); font-size: 13px; box-shadow: none; }
+        #sidebarBackdrop { display: none; }
+
+        /* Shared controls for the other pages */
+        .btn { font-size: 13px; border-radius: 7px; }
+        .btn-primary { border-color: var(--nb-primary); background: var(--nb-primary); }
+        .btn-primary:hover, .btn-primary:focus { border-color: #1630ac; background: #1630ac; }
+        .form-control, .form-select { min-height: 34px; border-color: #d9dde3; border-radius: 7px; font-size: 13px; box-shadow: none; }
+        .form-control:focus, .form-select:focus { border-color: var(--nb-primary); box-shadow: 0 0 0 3px rgba(27,63,212,.1); }
+        .card, .modal-content { border-color: var(--nb-line); border-radius: var(--nb-radius); }
+        .table { --bs-table-bg: transparent; font-size: 13px; }
+        .table thead th { background: #fff; color: var(--nb-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+        @media (max-width: 991.98px) {
+            #sidebar { transform: translateX(-102%); box-shadow: 12px 0 32px rgba(10,18,32,.12); }
+            #sidebar.show { transform: translateX(0); }
+            #sidebarBackdrop { position: fixed; inset: 0; z-index: 1030; border: 0; background: rgba(13,20,34,.4); }
+            #sidebar.show + #sidebarBackdrop { display: block; }
+            #page-content { margin-left: 0; }
+            .topbar { padding: 0 14px; }
+            .content-area { padding: 18px 14px 28px; }
+        }
+        @media (max-width: 575.98px) { .breadcrumb-trail .root { display: none; } }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="i-contact" viewBox="0 0 24 24"><path d="M4 4h14a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c.8-2 2.3-3 4-3s3.2 1 4 3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  </defs>
+</svg>
+
+{% if user.is_authenticated %}
+<div id="wrapper">
+    <nav id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-header">
+            <a href="{% url 'dashboard' %}" class="brand">
+                <span class="brand-mark"><svg class="i"><use href="#i-grid"/></svg></span>
+                <span>SigmaCRM</span>
+            </a>
+        </div>
+
+        <a href="javascript:history.back()" class="sidebar-back"><svg class="i"><use href="#i-arrow-left"/></svg><span>Back</span></a>
+
+        <div class="sidebar-section-label">Sales workspace</div>
+        <ul class="sidebar-nav">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><svg class="i"><use href="#i-grid"/></svg><span>Dashboard</span></a></li>
+            <li><a class="nav-link {% if 'lead' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'leads' %}"><svg class="i"><use href="#i-users"/></svg><span>Leads</span></a></li>
+            <li><a class="nav-link {% if 'deal' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'deals' %}"><svg class="i"><use href="#i-briefcase"/></svg><span>Deals</span></a></li>
+            <li><a class="nav-link {% if 'contact' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'contacts' %}"><svg class="i"><use href="#i-contact"/></svg><span>Contacts</span></a></li>
+            <li>
+                <a class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'tasks' %}">
+                    <svg class="i"><use href="#i-check"/></svg><span>Tasks</span>
+                    {% if sidebar_open_tasks %}<span class="badge rounded-pill">{{ sidebar_open_tasks }}</span>{% endif %}
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label">Insights &amp; automation</div>
+        <ul class="sidebar-nav">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'reports' %}"><svg class="i"><use href="#i-chart"/></svg><span>Reports</span></a></li>
+            <li><a class="nav-link {% if 'automation' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'automation' %}"><svg class="i"><use href="#i-bolt"/></svg><span>Automation</span></a></li>
+        </ul>
+
+        <div class="sidebar-section-label">System</div>
+        <ul class="sidebar-nav">
+            {% if user.is_superuser or user.profile.role == "admin" %}
+            <li><a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'users' %}"><svg class="i"><use href="#i-shield"/></svg><span>Users</span></a></li>
+            {% endif %}
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" href="{% url 'settings' %}"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></a></li>
+        </ul>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="avatar">{{ user.first_name|first|default:user.username|first|upper }}</div>
+                <div class="user-meta">
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    <small>{% if user.profile %}{{ user.profile.role|title }}{% else %}Team member{% endif %}</small>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="sidebar-logout"><svg class="i"><use href="#i-logout"/></svg> Sign out</a>
+        </div>
+    </nav>
+
+    <button type="button" id="sidebarBackdrop" aria-label="Close navigation"></button>
+
+    <div id="page-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Toggle navigation" aria-expanded="false"><svg class="i"><use href="#i-sidebar"/></svg></button>
+                <span class="topbar-divider"></span>
+                <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+                    <span class="root">SigmaCRM</span><svg class="i sep root"><use href="#i-chevron"/></svg>
+                    <span class="current">{% block page_title %}Dashboard{% endblock %}</span>
+                </nav>
+            </div>
+            <div class="topbar-actions">
+                {% block topbar_actions %}{% endblock %}
+                <a href="{% url 'tasks' %}" class="icon-btn boxed" aria-label="Tasks"><svg class="i"><use href="#i-inbox"/></svg></a>
+                <a href="{% url 'settings' %}" class="icon-btn" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></a>
+                <div class="topbar-avatar" title="{{ user.get_full_name|default:user.username }}">{{ user.first_name|first|default:user.username|first|upper }}</div>
+            </div>
+        </header>
+
+        <main class="content-area">
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% else %}
+    {% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const sidebar = document.getElementById('sidebar');
+        const toggle = document.getElementById('sidebarToggle');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const isMobile = function () { return window.matchMedia('(max-width: 991.98px)').matches; };
+
+        function closeSidebar() {
+            if (!sidebar) return;
+            sidebar.classList.remove('show');
+            if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        }
+
+        if (toggle && sidebar) {
+            toggle.addEventListener('click', function () {
+                if (!isMobile()) { document.body.classList.toggle('sidebar-collapsed'); return; }
+                // Mobile: app.js toggles .show; if it does not, do it here.
+                const before = sidebar.classList.contains('show');
+                window.setTimeout(function () {
+                    if (sidebar.classList.contains('show') === before) sidebar.classList.toggle('show');
+                    toggle.setAttribute('aria-expanded', sidebar.classList.contains('show') ? 'true' : 'false');
+                }, 0);
+            });
+        }
+        if (backdrop) backdrop.addEventListener('click', closeSidebar);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
+        if (sidebar) {
+            sidebar.querySelectorAll('a.nav-link').forEach(function (link) {
+                link.addEventListener('click', function () { if (isMobile()) closeSidebar(); });
+            });
+        }
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
