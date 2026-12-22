@@ -17,7 +17,7 @@ from .services.conversion import convert_lead
 from .services.automation import run_lead_automations
 from functools import wraps
 from .forms import (
-    LoginForm, LeadForm, ContactForm, DealForm, TaskForm,
+    LoginForm, OrganizationRegistrationForm, LeadForm, ContactForm, DealForm, TaskForm,
     ActivityForm, NoteForm, UserCreateForm
 )
 
@@ -65,7 +65,27 @@ def login_view(request):
         messages.success(request, f'Welcome back, {user.get_full_name() or user.username}!')
         next_url = request.GET.get('next', 'dashboard')
         return redirect(next_url)
-    return render(request, 'login.html', {'form': form})
+    return render(request, 'login.html', {
+        'form': form,
+        'register_form': OrganizationRegistrationForm(),
+        'active_tab': 'login',
+    })
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    register_form = OrganizationRegistrationForm(request.POST or None)
+    if request.method == 'POST' and register_form.is_valid():
+        user = register_form.save()
+        login(request, user)
+        messages.success(request, 'Your SigmaCRM workspace is ready. Welcome!')
+        return redirect('dashboard')
+    return render(request, 'login.html', {
+        'form': LoginForm(request),
+        'register_form': register_form,
+        'active_tab': 'register',
+    })
 
 
 def logout_view(request):
