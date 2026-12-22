@@ -2,3 +2,5 @@ Django>=5.0,<7
 mysqlclient>=2.2
 Pillow>=10.0
 python-dotenv>=1.0
+gunicorn>=22.0
+whitenoise[brotli]>=6.7
