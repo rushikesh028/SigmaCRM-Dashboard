@@ -261,6 +261,7 @@ def lead_create(request):
     if request.method == 'POST' and form.is_valid():
         lead = form.save(commit=False)
         lead.created_by = request.user
+        lead.organization_id = org_id(request.user)
         lead.save()
         Activity.objects.create(
             lead=lead,
@@ -295,6 +296,14 @@ def lead_edit(request, pk):
 
 @login_required
 def lead_detail(request, pk):
+    # Repair a lead created by this user before organization assignment was added.
+    orphaned_lead = Lead.objects.filter(
+        pk=pk, organization__isnull=True, created_by=request.user
+    ).first()
+    if orphaned_lead and org_id(request.user):
+        orphaned_lead.organization_id = org_id(request.user)
+        orphaned_lead.save(update_fields=['organization'])
+
     lead = get_object_or_404(scoped_leads(request.user).select_related('assigned_to', 'created_by'), pk=pk)
     activities = lead.activities.select_related('performed_by').all()[:30]
     notes = lead.lead_notes.select_related('created_by').all()
