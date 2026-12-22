@@ -1,7 +1,10 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
-from .models import Lead, Contact, Deal, Task, Activity, Note, Profile
+from django.db import transaction
+from django.utils.text import slugify
+import uuid
+from .models import Lead, Contact, Deal, Task, Activity, Note, Profile, Organization
 
 
 class LoginForm(AuthenticationForm):
@@ -174,4 +177,64 @@ class UserCreateForm(UserCreationForm):
                     'department': self.cleaned_data.get('department', ''),
                 }
             )
+        return user
+
+
+class OrganizationRegistrationForm(UserCreationForm):
+    email = forms.EmailField(widget=forms.EmailInput(attrs={
+        'class': 'form-control form-control-lg', 'placeholder': 'Work email',
+        'autocomplete': 'email',
+    }))
+    first_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-lg', 'placeholder': 'First name',
+        'autocomplete': 'given-name',
+    }))
+    last_name = forms.CharField(max_length=150, required=False, widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-lg', 'placeholder': 'Last name',
+        'autocomplete': 'family-name',
+    }))
+    organization_name = forms.CharField(max_length=180, widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-lg', 'placeholder': 'Company / organization name',
+    }))
+
+    class Meta:
+        model = User
+        fields = ('username', 'email', 'first_name', 'last_name', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.update({
+            'class': 'form-control form-control-lg', 'placeholder': 'Choose a username',
+            'autocomplete': 'username',
+        })
+        self.fields['password1'].widget.attrs.update({
+            'class': 'form-control form-control-lg', 'placeholder': 'Create a password',
+            'autocomplete': 'new-password',
+        })
+        self.fields['password2'].widget.attrs.update({
+            'class': 'form-control form-control-lg', 'placeholder': 'Confirm password',
+            'autocomplete': 'new-password',
+        })
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
+    @transaction.atomic
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.email = self.cleaned_data['email']
+        user.first_name = self.cleaned_data['first_name']
+        user.last_name = self.cleaned_data.get('last_name', '')
+        if commit:
+            user.save()
+            org_name = self.cleaned_data['organization_name'].strip()
+            org_slug = f"{slugify(org_name)[:180] or 'workspace'}-{uuid.uuid4().hex[:8]}"
+            organization = Organization.objects.create(name=org_name, slug=org_slug)
+            profile, _ = Profile.objects.get_or_create(user=user)
+            profile.organization = organization
+            profile.role = 'admin'
+            profile.save(update_fields=['organization', 'role'])
         return user
